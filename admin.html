@@ -1,15 +1,181 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TOTA RP | Panel komisji</title><link rel="stylesheet" href="style.css"></head><body class="page-admin">
-<header class="nav"><a class="brand" href="index.html"><span class="logo">T</span><span>TOTA <b>RP</b><small>PANEL KOMISJI</small></span></a><nav><a href="wymagania.html">Wymagania</a><a href="rekrutacja.html">Rekrutacja</a><a href="wyniki.html">Wyniki</a></nav><a class="admin-link" href="index.html">← Strona główna</a></header>
-<main class="admin-main"><section id="loginBox" class="login"><small>STREFA DLA ZESPOŁU</small><h1>Panel <em>komisji.</em></h1><p>Zaloguj się, aby zarządzać rekrutacją TOTA RP.</p><form id="loginForm"><label>Login<input id="username" required autocomplete="username"></label><label>Hasło<input id="password" type="password" required autocomplete="current-password"></label><button class="btn">Zaloguj się →</button><p id="loginMessage" class="message"></p></form><p class="hint">Wersja demonstracyjna. Logowanie nie jest bezpiecznym systemem kont, a dane są przechowywane lokalnie w przeglądarce.</p></section>
-<section id="dashboard" hidden><div class="dash-head"><div><small>STREFA ADMINISTRATORA</small><h1>Centrum <em>rekrutacji.</em></h1></div><button id="logout" class="secondary">Wyloguj</button></div><div class="tabs"><button class="selected" data-view="applications">Podania</button><button data-view="questions">Pytania</button><button data-view="requirements">Wymagania</button><button data-view="results">Wyniki</button></div>
-<div id="applications" class="panel"><div class="panel-head"><div><h2>Otrzymane podania</h2><p class="panel-subtitle">Przeglądaj zgłoszenia i aktualizuj status kandydatów.</p></div><span id="count" class="pill">0</span></div><div class="application-tools"><input id="applicationSearch" type="search" placeholder="Szukaj po nicku lub treści podania…" aria-label="Szukaj podań"><select id="statusFilter" aria-label="Filtruj status"><option value="Wszystkie">Wszystkie statusy</option><option>Nowe</option><option>Zdane</option><option>Niezdane</option></select></div><div id="applicationList"></div></div>
-<div id="questions" class="panel" hidden><h2>Edytuj pytania</h2><p>Wpisz każde pytanie w osobnym wierszu.</p><textarea id="questionText"></textarea><button class="btn" id="saveQuestions">Zapisz pytania</button></div>
-<div id="requirements" class="panel" hidden><h2>Edytuj wymagania</h2><p>Wpisz każde wymaganie w osobnym wierszu.</p><textarea id="requirementText"></textarea><button class="btn" id="saveRequirements">Zapisz wymagania</button></div>
-<div id="results" class="panel" hidden><h2>Opublikuj wyniki</h2><p>Ten komunikat będzie widoczny w zakładce „Wyniki”.</p><textarea id="resultText" placeholder="Ostatnie wyniki rekrutacji..."></textarea><button class="btn" id="saveResults">Opublikuj wyniki</button></div>
-</section></main><footer><span>© TOTA RP</span><span>PANEL KOMISJI</span></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOTA RP | Panel komisji</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="page-admin">
+
+<header class="nav">
+  <a class="brand" href="index.html">
+    <span class="logo">T</span>
+    <span>TOTA <b>RP</b><small>PANEL KOMISJI</small></span>
+  </a>
+
+  <nav>
+    <a href="wymagania.html">Wymagania</a>
+    <a href="rekrutacja.html">Rekrutacja</a>
+    <a href="wyniki.html">Wyniki</a>
+  </nav>
+
+  <a class="admin-link" href="index.html">← Strona główna</a>
+</header>
+
+<main class="admin-main">
+
+<section id="loginBox" class="login">
+  <small>STREFA DLA ZESPOŁU</small>
+  <h1>Panel <em>komisji.</em></h1>
+  <p>Zaloguj się, aby zarządzać rekrutacją TOTA RP.</p>
+
+  <form id="loginForm">
+
+    <label>
+      E-mail
+      <input
+        id="username"
+        type="email"
+        required
+        autocomplete="username"
+        placeholder="Wpisz adres e-mail"
+      >
+    </label>
+
+    <label>
+      Hasło
+      <input
+        id="password"
+        type="password"
+        required
+        autocomplete="current-password"
+        placeholder="Wpisz hasło"
+      >
+    </label>
+
+    <button class="btn" type="submit">
+      Zaloguj się →
+    </button>
+
+    <button
+      type="button"
+      id="forgotPassword"
+      class="secondary"
+    >
+      Nie pamiętasz hasła?
+    </button>
+
+    <p
+      id="loginMessage"
+      class="message"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+  </form>
+
+  <p class="hint">
+    Panel administracyjny TOTA RP.
+  </p>
+</section>
+
+<section id="dashboard" hidden>
+
+  <div class="dash-head">
+    <div>
+      <small>STREFA ADMINISTRATORA</small>
+      <h1>Centrum <em>rekrutacji.</em></h1>
+    </div>
+
+    <button id="logout" class="secondary">
+      Wyloguj
+    </button>
+  </div>
+
+  <div class="tabs">
+    <button class="selected" data-view="applications">Podania</button>
+    <button data-view="questions">Pytania</button>
+    <button data-view="requirements">Wymagania</button>
+    <button data-view="results">Wyniki</button>
+  </div>
+
+  <div id="applications" class="panel">
+
+    <div class="panel-head">
+      <div>
+        <h2>Otrzymane podania</h2>
+        <p class="panel-subtitle">
+          Przeglądaj zgłoszenia i aktualizuj status kandydatów.
+        </p>
+      </div>
+
+      <span id="count" class="pill">0</span>
+    </div>
+
+    <div class="application-tools">
+      <input
+        id="applicationSearch"
+        type="search"
+        placeholder="Szukaj po nicku lub treści podania…"
+        aria-label="Szukaj podań"
+      >
+
+      <select id="statusFilter" aria-label="Filtruj status">
+        <option value="Wszystkie">Wszystkie statusy</option>
+        <option>Nowe</option>
+        <option>Zdane</option>
+        <option>Niezdane</option>
+      </select>
+    </div>
+
+    <div id="applicationList"></div>
+  </div>
+
+  <div id="questions" class="panel" hidden>
+    <h2>Edytuj pytania</h2>
+    <p>Wpisz każde pytanie w osobnym wierszu.</p>
+    <textarea id="questionText"></textarea>
+    <button class="btn" id="saveQuestions">Zapisz pytania</button>
+  </div>
+
+  <div id="requirements" class="panel" hidden>
+    <h2>Edytuj wymagania</h2>
+    <p>Wpisz każde wymaganie w osobnym wierszu.</p>
+    <textarea id="requirementText"></textarea>
+    <button class="btn" id="saveRequirements">Zapisz wymagania</button>
+  </div>
+
+  <div id="results" class="panel" hidden>
+    <h2>Opublikuj wyniki</h2>
+    <p>Ten komunikat będzie widoczny w zakładce „Wyniki”.</p>
+    <textarea
+      id="resultText"
+      placeholder="Ostatnie wyniki rekrutacji..."
+    ></textarea>
+    <button class="btn" id="saveResults">Opublikuj wyniki</button>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  <span>© TOTA RP</span>
+  <span>PANEL KOMISJI</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 window.supabaseClient = window.supabase.createClient(
   "https://mylizwnhcjrxzfiwcleo.supabase.co",
   "sb_publishable_cFGUIxe__rLky_dmxEASMg_9g18VRoD"
 );
-</script><script src="admin.js"></script></body></html>
+</script>
+
+<script src="admin.js"></script>
+
+</body>
+</html>
